@@ -74,7 +74,7 @@ Auto-check tasks on session start (`~/.claude/settings.json`):
 
 ### Manager Agent
 
-When running a manager session via CMUX, the manager uses read-only tools:
+A dedicated session can act as a read-only overview across all projects:
 
 ```markdown
 ## Manager CLAUDE.md
@@ -120,7 +120,7 @@ Manager Session (~/workspace/)      ──┘
 - Each session runs toban-mcp independently
 - Shared SQLite (WAL mode) unifies data across all sessions
 - No direct inter-agent communication (by design)
-- Human orchestrates via CMUX or terminal multiplexer
+- Human orchestrates across sessions
 
 ## Development
 
