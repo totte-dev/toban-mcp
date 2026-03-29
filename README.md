@@ -42,20 +42,20 @@ Data is stored at `~/.toban/backlog.db` (override with `TOBAN_DB_PATH`).
 
 ## Usage
 
-### Session Start (CLAUDE.md に記載推奨)
+### Session Start (recommended in CLAUDE.md)
 
 ```markdown
 ## Task Management (Toban)
-- Session start: `list_tasks(all_projects=true, status="todo")` と `list_tasks(all_projects=true, status="in_progress")` で現状確認
-- 作業開始: `update_task(id, status="in_progress")`
-- 作業完了: `update_task(id, status="done", commit_hash="<hash>")`
-- 新規タスク: `create_task(title, project, priority, labels)`
-- 設計判断: `record_decision(title, context, decision, reason, project, tags)`
+- Session start: check `list_tasks(all_projects=true, status="todo")` and `list_tasks(all_projects=true, status="in_progress")`
+- Starting work: `update_task(id, status="in_progress")`
+- Completing work: `update_task(id, status="done", commit_hash="<hash>")`
+- New work: `create_task(title, project, priority, labels)`
+- Design choices: `record_decision(title, context, decision, reason, project, tags)`
 ```
 
-### Hooks (推奨)
+### Hooks (recommended)
 
-セッション開始時に自動でタスク確認するフック (`~/.claude/settings.json`):
+Auto-check tasks on session start (`~/.claude/settings.json`):
 
 ```json
 {
@@ -64,7 +64,7 @@ Data is stored at `~/.toban/backlog.db` (override with `TOBAN_DB_PATH`).
       {
         "hooks": [{
           "type": "command",
-          "command": "echo '[タスク確認] セッション開始。toban-mcp の list_tasks (all_projects=true, status=todo と in_progress) で未完了タスクを確認し、ユーザーに共有してください。作業はタスクに紐付けて実施し、着手時に in_progress、完了時に done に更新してください。タスクが存在しない作業を依頼された場合は create_task で作成してから着手してください。'"
+          "command": "echo '[Task Check] Session started. Use list_tasks(all_projects=true, status=todo/in_progress) to review pending tasks. Work should be tied to tasks — create one with create_task if none exists. Set in_progress when starting, done when completing.'"
         }]
       }
     ]
@@ -72,21 +72,21 @@ Data is stored at `~/.toban/backlog.db` (override with `TOBAN_DB_PATH`).
 }
 ```
 
-### Manager Agent での利用
+### Manager Agent
 
-CMUX でマネージャーセッションを運用する場合、マネージャーは読み取り中心で利用:
+When running a manager session via CMUX, the manager uses read-only tools:
 
 ```markdown
-## マネージャー用 CLAUDE.md
-- `list_tasks(all_projects=true, status="in_progress")` で全プロジェクトの進行状況を把握
-- `list_decisions(all_projects=true)` で最近の設計判断を横断確認
-- `search_decisions(query="キーワード")` で過去の判断を検索
-- タスクのステータス変更や作成は原則ワーカーエージェントが行う
+## Manager CLAUDE.md
+- `list_tasks(all_projects=true, status="in_progress")` — check progress across all projects
+- `list_decisions(all_projects=true)` — review recent design decisions
+- `search_decisions(query="keyword")` — search past decisions
+- Task creation and status changes are done by worker agents, not the manager
 ```
 
 ### Labels
 
-タスクにラベルを付けて分類:
+Classify tasks with labels:
 
 ```
 create_task(title="Add auth", labels="feature,security")
@@ -95,7 +95,7 @@ list_tasks(label="bug")
 
 ### Commit Hash
 
-タスク完了時に成果物をトレース:
+Trace completed work back to commits:
 
 ```
 update_task(id="abc123", status="done", commit_hash="a1b2c3d4")
@@ -111,16 +111,16 @@ update_task(id="abc123", status="done", commit_hash="a1b2c3d4")
 ## Architecture
 
 ```
-Claude Code Session A (toban/)     ──┐
-Claude Code Session B (qhook/)     ──┼── toban-mcp ── ~/.toban/backlog.db
-Claude Code Session C (hammerhead/) ──┤
-Manager Session (~/vscode/)        ──┘
+Claude Code Session A (project-a/)  ──┐
+Claude Code Session B (project-b/)  ──┼── toban-mcp ── ~/.toban/backlog.db
+Claude Code Session C (project-c/)  ──┤
+Manager Session (~/workspace/)      ──┘
 ```
 
-- 各セッションが独立して toban-mcp を利用
-- 共有 SQLite (WAL mode) で全セッションのデータが一元化
-- エージェント間の直接通信なし（意図的設計）
-- 人間が CMUX でオーケストレーション
+- Each session runs toban-mcp independently
+- Shared SQLite (WAL mode) unifies data across all sessions
+- No direct inter-agent communication (by design)
+- Human orchestrates via CMUX or terminal multiplexer
 
 ## Development
 
@@ -130,3 +130,7 @@ npm run build    # TypeScript compile
 npm test         # Run tests
 npm run dev      # Run with tsx (dev mode)
 ```
+
+## License
+
+MIT
