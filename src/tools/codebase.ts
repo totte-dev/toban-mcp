@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { resolve } from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 
 export function registerCodebaseTools() {
@@ -9,12 +9,12 @@ export function registerCodebaseTools() {
       description: "Get the file structure of the codebase with exported symbols. Use before implementing to understand existing code and avoid re-implementing existing functions.",
       schema: {
         path: z.string().optional().describe("Subdirectory to scan (default: project root)"),
-        depth: z.number().optional().describe("Max directory depth (default: 3)"),
+        depth: z.number().optional().describe("Max directory depth (default: 3, max: 10)"),
         include_exports: z.boolean().optional().describe("Include exported symbols from TS/JS files (default: true)"),
       },
       handler(args: { path?: string; depth?: number; include_exports?: boolean }) {
         const basePath = resolve(process.cwd(), args.path || ".");
-        const depth = args.depth || 3;
+        const depth = Math.min(Math.max(args.depth || 3, 1), 10);
         const includeExports = args.include_exports !== false;
 
         if (!existsSync(basePath)) {
@@ -48,7 +48,8 @@ export function registerCodebaseTools() {
           if (includeExports && /\.(ts|tsx|js|jsx)$/.test(file) && !file.includes("__tests__") && !file.endsWith(".test.ts") && !file.endsWith(".d.ts")) {
             try {
               const fullPath = resolve(basePath, file);
-              const content = execSync(`head -100 "${fullPath}"`, { encoding: "utf8", timeout: 1000 });
+              const raw = readFileSync(fullPath, "utf8");
+              const content = raw.split("\n").slice(0, 100).join("\n");
               const exports: string[] = [];
               const patterns = [
                 /export\s+(?:async\s+)?function\s+(\w+)/g,
@@ -65,7 +66,7 @@ export function registerCodebaseTools() {
                 }
               }
               if (exports.length > 0) entry.exports = exports;
-            } catch { /* skip */ }
+            } catch { /* skip unreadable files */ }
           }
           structure.push(entry);
         }

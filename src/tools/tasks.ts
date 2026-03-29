@@ -84,6 +84,9 @@ export function registerTaskTools(db: Database.Database) {
         }
         if (sets.length === 0) return { error: "No valid fields to update" };
 
+        const existing = db.prepare("SELECT id FROM tasks WHERE id = ?").get(id);
+        if (!existing) return { error: `Task not found: ${id}` };
+
         sets.push("updated_at = datetime('now')");
         values.push(id);
         db.prepare(`UPDATE tasks SET ${sets.join(", ")} WHERE id = ?`).run(...values);
@@ -95,17 +98,18 @@ export function registerTaskTools(db: Database.Database) {
       description: "Search tasks by keyword in title or description",
       schema: {
         query: z.string().describe("Search keyword"),
+        project: z.string().optional().describe("Project name (default: current directory name)"),
         include_done: z.boolean().optional().describe("Include done/cancelled tasks (default false)"),
         all_projects: z.boolean().optional().describe("Search across all projects"),
       },
-      handler(args: { query: string; include_done?: boolean; all_projects?: boolean }) {
+      handler(args: { query: string; project?: string; include_done?: boolean; all_projects?: boolean }) {
         const q = `%${args.query}%`;
         let sql = "SELECT * FROM tasks WHERE (title LIKE ? OR description LIKE ?)";
         const params: unknown[] = [q, q];
 
         if (!args.all_projects) {
           sql += " AND project = ?";
-          params.push(resolveProject());
+          params.push(args.project ?? resolveProject());
         }
         if (!args.include_done) {
           sql += " AND status NOT IN ('done', 'cancelled')";

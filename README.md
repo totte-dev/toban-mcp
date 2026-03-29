@@ -12,11 +12,17 @@ Add to your Claude Code MCP config (`~/.claude/.mcp.json` or `.mcp.json`):
 {
   "mcpServers": {
     "toban": {
-      "command": "node",
-      "args": ["/path/to/toban-mcp/dist/index.js"]
+      "command": "npx",
+      "args": ["toban-mcp"]
     }
   }
 }
+```
+
+Or install globally:
+
+```bash
+npm install -g toban-mcp
 ```
 
 Data is stored at `~/.toban/backlog.db` (override with `TOBAN_DB_PATH`).
@@ -39,6 +45,12 @@ Data is stored at `~/.toban/backlog.db` (override with `TOBAN_DB_PATH`).
 | `record_decision` | Record a design decision (title, context, decision, reason, tags) |
 | `list_decisions` | List recent decisions by project |
 | `search_decisions` | Search decisions by keyword or tag |
+
+### Codebase
+
+| Tool | Description |
+|---|---|
+| `get_codebase_structure` | Scan file structure with exported symbols from TS/JS files |
 
 ## Usage
 
