@@ -5,6 +5,7 @@ import { openDb } from "./db.js";
 import { registerTaskTools } from "./tools/tasks.js";
 import { registerDecisionTools } from "./tools/decisions.js";
 import { registerCodebaseTools } from "./tools/codebase.js";
+import { registerScheduleTools } from "./tools/schedules.js";
 
 const dbPath = process.env.TOBAN_DB_PATH;
 const db = openDb(dbPath);
@@ -18,8 +19,9 @@ const server = new McpServer({
 const taskTools = registerTaskTools(db);
 const decisionTools = registerDecisionTools(db);
 const codebaseTools = registerCodebaseTools();
+const scheduleTools = registerScheduleTools(db);
 
-const allTools = { ...taskTools, ...decisionTools, ...codebaseTools };
+const allTools = { ...taskTools, ...decisionTools, ...codebaseTools, ...scheduleTools };
 
 for (const [name, tool] of Object.entries(allTools)) {
   const { description, schema, handler } = tool;

@@ -34,6 +34,24 @@ CREATE INDEX IF NOT EXISTS idx_tasks_project_status ON tasks(project, status);
 CREATE INDEX IF NOT EXISTS idx_tasks_project_priority ON tasks(project, priority);
 CREATE INDEX IF NOT EXISTS idx_decisions_project ON decisions(project);
 CREATE INDEX IF NOT EXISTS idx_decisions_tags ON decisions(tags);
+
+CREATE TABLE IF NOT EXISTS research_schedules (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  description TEXT,
+  interval_days INTEGER NOT NULL,
+  last_run TEXT,
+  next_due TEXT,
+  output_path TEXT,
+  prompt_template TEXT,
+  project TEXT,
+  enabled INTEGER DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_research_schedules_next_due ON research_schedules(next_due);
+CREATE INDEX IF NOT EXISTS idx_research_schedules_project ON research_schedules(project);
 `;
 
 export function openDb(dbPath?: string): Database.Database {
